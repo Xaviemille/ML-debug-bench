@@ -5,7 +5,7 @@ import uuid
 class Sandbox:
     """A Docker container the agent can run commands in."""
 
-    def __init__(self, image="python:3.10-slim"):
+    def __init__(self, image="mldb-env:latest"):
         # A unique name, so several sandboxes can exist at once later
         self.name = f"mldb-{uuid.uuid4().hex[:8]}"
         subprocess.run(
