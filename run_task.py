@@ -12,13 +12,13 @@ from sandbox import Sandbox
 ROOT = Path(__file__).resolve().parent
 
 
-def run_task(task_name):
+def run_task(task_name, model=MODEL, verbose=True):
     task_dir = ROOT / "tasks" / task_name
     prompt = (task_dir / "task.md").read_text()
 
-    # Every run gets its own folder, named by task and time
+    # Every run gets its own folder, named by task, model and time
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    run_dir = ROOT / "runs" / f"{task_name}-{stamp}"
+    run_dir = ROOT / "runs" / f"{task_name}-{model}-{stamp}"
     run_dir.mkdir(parents=True)
 
     box = Sandbox()
@@ -31,7 +31,9 @@ def run_task(task_name):
             shutil.copy(TRAIN_DATA, start / "data" / "train.npz")
             box.copy_in(start)
 
-        status, steps, tokens = run_agent(prompt, run_dir / "transcript.jsonl", box=box)
+        status, steps, usage = run_agent(
+            prompt, run_dir / "transcript.jsonl", box=box, model=model, verbose=verbose
+        )
 
         # Save what the agent left behind, so it can be graded and inspected
         final = run_dir / "final_workspace"
@@ -43,15 +45,20 @@ def run_task(task_name):
     result = grade(final)
     summary = {
         "task": task_name,
-        "model": MODEL,
+        "model": model,
         "agent_status": status,
         "steps": steps,
-        "total_tokens": tokens,
+        "input_tokens": usage["input_tokens"],
+        "output_tokens": usage["output_tokens"],
         **result,
+        "run_dir": str(run_dir.relative_to(ROOT)),
     }
     (run_dir / "result.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps(summary, indent=2))
+    if verbose:
+        print(json.dumps(summary, indent=2))
+    return summary
 
 
 if __name__ == "__main__":
-    run_task(sys.argv[1])
+    model = sys.argv[2] if len(sys.argv) > 2 else MODEL
+    run_task(sys.argv[1], model=model)
