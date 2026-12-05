@@ -68,9 +68,11 @@ def run_agent(task, log_path, box=None, model=MODEL, verbose=True):
 
                 tool_results = []
                 tool_log = []
+                text_log = []
                 for block in response.content:
                     if block.type == "text":
                         say(f"[step {step}] model: {block.text}")
+                        text_log.append(block.text)
                     elif block.type == "tool_use":
                         command = block.input.get("command", "")
                         say(f"[step {step}] $ {command}")
@@ -91,6 +93,7 @@ def run_agent(task, log_path, box=None, model=MODEL, verbose=True):
                     "input_tokens": response.usage.input_tokens,
                     "output_tokens": response.usage.output_tokens,
                     "thinking_tokens": thinking,
+                    "text": text_log,
                     "tool_calls": tool_log,
                 }) + "\n")
 
