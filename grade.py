@@ -51,7 +51,13 @@ def grade(workspace, threshold=0.90, timeout=300):
             return {"passed": False, "accuracy": None, "error": result["error"]}
 
         accuracy = result["accuracy"]
-        return {"passed": accuracy >= threshold, "accuracy": round(accuracy, 3), "error": None}
+        
+        return {
+            "passed": accuracy >= threshold,
+            "accuracy": round(accuracy, 3),
+            "train_output": train.stdout.strip()[-300:],   # what train.py printed
+            "error": None,
+        }
 
 
 if __name__ == "__main__":
