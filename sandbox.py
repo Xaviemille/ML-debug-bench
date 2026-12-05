@@ -39,6 +39,20 @@ class Sandbox:
         # sent back to the model and cost tokens
         return f"exit code: {result.returncode}\n{output[-10000:]}"
 
+    def copy_in(self, local_dir):
+        """Copy the contents of a local folder into /workspace in the container."""
+        subprocess.run(
+            ["docker", "cp", f"{local_dir}/.", f"{self.name}:/workspace"],
+            check=True, capture_output=True,
+        )
+
+    def copy_out(self, local_dir):
+        """Copy the contents of /workspace out to a local folder."""
+        subprocess.run(
+            ["docker", "cp", f"{self.name}:/workspace/.", str(local_dir)],
+            check=True, capture_output=True,
+        )
+    
     def close(self):
         """Delete the container."""
         subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)

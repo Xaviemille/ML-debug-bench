@@ -36,8 +36,11 @@ SYSTEM_PROMPT = (
     "When you are finished, reply with a short summary and do not call any more tools."
 )
 
-def run_agent(task, log_path):
-    box = Sandbox()
+def run_agent(task, log_path, box=None):
+    own_box = box is None          # only create (and later delete) a sandbox if none was given
+    if own_box:
+        box = Sandbox()
+        
     messages = [{"role": "user", "content": task}]
     total_tokens = 0
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -91,7 +94,8 @@ def run_agent(task, log_path):
 
             return "step_cap_reached", MAX_STEPS, total_tokens
     finally:
-        box.close()
+        if own_box:
+            box.close()
 
 
 if __name__ == "__main__":
